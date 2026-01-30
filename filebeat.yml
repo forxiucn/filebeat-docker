@@ -1,0 +1,30 @@
+filebeat.inputs:
+  - type: log
+    enabled: true
+    paths:
+      - /var/log/nginx/access.log
+    fields:
+      type: "nginx_access"
+      topic: "nginx_access"
+    fields_under_root: true
+
+  - type: log
+    enabled: true
+    paths:
+      - /var/log/nginx/error.log
+    fields:
+      type: "nginx_error"
+      topic: "nginx_error"
+    fields_under_root: true
+
+output.kafka:
+  hosts: ["kafka:9092"]
+  topic: '%{[topic]}'
+  partition.round_robin:
+    reachable_only: false
+  required_acks: 1
+  compression: gzip
+  flush_interval: 10s
+
+setup.ilm.enabled: false
+monitoring.enabled: false

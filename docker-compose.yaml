@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:8.10.2
+    container_name: filebeat
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+    user: "0:0"  # 以root身份运行，确保有足够权限
+    volumes:
+      # Filebeat配置文件
+      - ./filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      # Nginx日志目录
+      - /Volumes/PortableSSD/docker/nginx/logs:/var/log/nginx:ro
+      # Filebeat数据持久化
+      - ./data:/usr/share/filebeat/data
+      - ./logs:/usr/share/filebeat/logs
+    networks:
+      - mac-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    command: >
+      sh -c "
+        chown -R root:root /usr/share/filebeat/data &&
+        chmod -R 755 /usr/share/filebeat/data &&
+        filebeat -e -strict.perms=false
+      "
+
+networks:
+  mac-network:
+    external: true
